@@ -1,0 +1,8 @@
+interface:
+  display_name: "Dunseek · AI 实测与安全核查工具箱"
+  short_description: "总入口：审计 AI 工具隐私与安全、提取生财熟手信息差索引、把实测写成公众号长文、出封面以及用 Flow+Colab 制作配音短片；下面含 dunseek-audit / dunseek-gap / dunseek-content / dunseek-cover / dunseek-colabflow 五个子 Skill"
+  brand_color: "#D97706"
+  default_prompt: "使用 $dunseek 判断这次该走审计、信息差索引、写作、封面还是短片；查工具跑 dunseek-audit，捞生财信息差跑 dunseek-gap，出稿走 dunseek-content，出封面走 dunseek-cover，做配音短片走 dunseek-colabflow。"
+
+policy:
+  allow_implicit_invocation: true

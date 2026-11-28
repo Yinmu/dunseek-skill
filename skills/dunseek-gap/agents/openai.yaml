@@ -1,0 +1,8 @@
+interface:
+  display_name: "Dunseek Gap · 生财信息差挖掘"
+  short_description: "生财优质帖看不过来时的熟手信息差索引：高手共性之外，专捞每个人藏着的细节绝活，附原话与原帖链接并引导回原文点赞互动"
+  brand_color: "#D97706"
+  default_prompt: "使用 $dunseek-gap 在这个主题的精华帖里找出信息差，一条一句，附作者原话和出处，并提醒回原文点赞互动。"
+
+policy:
+  allow_implicit_invocation: true

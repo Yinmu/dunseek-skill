@@ -1,0 +1,8 @@
+interface:
+  display_name: "Dunseek Cover · 爆款科技风封面引擎"
+  short_description: "Dunseek 内容全家桶视觉封面子 Skill：Swiss Editorial 极简科技风 2.35:1 公众号 / 16:9 X / 3:4 小红书封面两段式生产与排版引擎"
+  brand_color: "#FF4526"
+  default_prompt: "使用 $dunseek-cover 规范，按“纯视觉零文字底图 + 系统字体确定性排版 + 缩略图安全区核验”两段式流程制作科技风封面。"
+
+policy:
+  allow_implicit_invocation: true
