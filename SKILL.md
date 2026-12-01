@@ -1,6 +1,6 @@
 ---
 name: dunseek
-description: Orchestrator hub of the Dunseek suite — one entry point that routes to five sub-skills: empirical security/privacy auditing of AI tools (dunseek-audit), information-gap indexing for experienced practitioners overwhelmed by 生财 posts via scys MCP with verbatim quotes and original post links reminding readers to return and interact (dunseek-gap), WeChat/X/Xiaohongshu cover production (dunseek-cover), hands-on AI self-media writing with creator research, anti-PR headlines, and 45-char short-paragraph long-form (dunseek-content), and narrated short video production via Google Flow CLI and Colab GPU with character consistency, Gemini TTS, and faster-whisper subtitles (dunseek-colabflow). Use when a task spans multiple steps or when unsure which Dunseek sub-skill applies.
+description: Orchestrator hub of the Dunseek suite — one entry point that routes to five sub-skills: empirical security/privacy auditing of AI tools (dunseek-audit), information-gap indexing for experienced practitioners overwhelmed by 生财 posts via scys MCP with verbatim quotes and original post links reminding readers to return and interact (dunseek-gap), WeChat/X/Xiaohongshu cover production (dunseek-cover), deep AI self-media writing v2.0 with 4-dimension evidence briefs, 3-question author interviews, noise-free clean long-form, and 3-perspective red-team blind review (dunseek-content), and narrated short video production via Google Flow CLI and Colab GPU with character consistency, Gemini TTS, and faster-whisper subtitles (dunseek-colabflow). Use when a task spans multiple steps or when unsure which Dunseek sub-skill applies.
 ---
 
 # Dunseek — 整合包总入口
@@ -13,7 +13,7 @@ description: Orchestrator hub of the Dunseek suite — one entry point that rout
 | --- | --- | --- |
 | 判断一款 AI 工具 / 桌面应用 / MCP / 第三方 Skill 会不会偷偷上报、读凭证、升级后改口 | `dunseek-audit` | `skills/dunseek-audit/SKILL.md` |
 | 帖太多看不过来，给熟手从生财精华/中标/航海手册/高手领航/群聊精华里捞高手「细节绝活」信息差索引（附原话与原帖链接，需生财 MCP） | `dunseek-gap` | `skills/dunseek-gap/SKILL.md` |
-| 选题、起标题、写公众号长文、一稿三发（公众号 / X / 小红书） | `dunseek-content` | `skills/dunseek-content/SKILL.md` |
+| 选题、起标题、写公众号深度长文（v2.0 四维证据包 + 体感三问 + 素净排版 + 三视角红队盲审）、一稿三发 | `dunseek-content` | `skills/dunseek-content/SKILL.md` |
 | 出封面：公众号 2.35:1、X 16:9、小红书 3:4 | `dunseek-cover` | `skills/dunseek-cover/SKILL.md` |
 | 利用 Google AI Pro 的 Flow 与 Colab 额度全链路制作角色一致、Gemini TTS 自然配音、毫秒级对齐中文字幕的短片 | `dunseek-colabflow` | `skills/dunseek-colabflow/SKILL.md` |
 
@@ -24,7 +24,7 @@ description: Orchestrator hub of the Dunseek suite — one entry point that rout
 需要从生财站内找细节线索时，先跑 `gap`（只作索引、不洗稿，且私群/关系型信息不写进对外稿）或先跑 `audit` 取一手实测证据 → 再走 `content` 写稿 → 最后走 `cover` 出封面：
 
 1. **先 gap / audit**：用 `gap` 发现信息差线索后务必回原帖细读核验，或用 `audit` 拿到真实实测证据（哪个版本、命中什么、发到哪）。
-2. **再 content**：用亲手核实后的结论写稿，标题走第一人称实测 + 交付物，段落控制在 45 字左右。
+2. **再 content**：先凑齐四维证据包与作者体感三问，按六维深写与素净排版出初稿，再过三视角红队盲审修订。
 3. **最后 cover**：文案定稿后再出封面，避免标题改动导致返工。
 
 ## 三条共用铁律

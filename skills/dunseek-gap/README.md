@@ -1,5 +1,7 @@
 # Dunseek Gap — 生财帖里的信息差
 
+![三步捞出那一两句信息差](assets/01-gap-mining-flow.jpg)
+
 ## 为什么做它：新手看体系，熟手抓绝活
 
 生财的优质信息很多，很多朋友根本看不过来。高手的操作背后都有大量相同之处，但每个人手里又各自藏着几个**细节绝活**。
@@ -26,10 +28,16 @@
 ## 三步
 
 1. **定范围**：给一个主题关键词，默认翻最近 90 天的精华。
-2. **读全文**：搜索结果只有摘要，摘要里出不了信息差，必须读原文。
+2. **读全文**：只通过生财 MCP 读，搜索结果只有 100–220 字摘要，摘要里出不了信息差，必须读原文；一次最多深读 8–12 帖。
 3. **列清单**：每条一句话 + 作者原话 + 帖名作者日期，末尾列出被排除的内容和理由。
 
-## 什么会被留下
+## 什么会被留下，什么会被扔掉
+
+![三问准入闸门与九类反例清洗矩阵](assets/02-opportunity-scoring.jpg)
+
+拿不准的时候只问三句：是不是常识？有没有具体的数字、规则、顺序、门槛？现在还成不成立？三问都过才抄下来。
+
+**会被留下的**：
 
 - 具体数字、费率、结算周期、审核口径、内测规则
 - 某个必须做在前面的小动作，或一个反直觉的顺序
@@ -37,9 +45,13 @@
 - 一句能重新定义这件事的话
 - 谁对接谁、哪个渠道能找到人（只给你自己看，不写进对外内容）
 
-## 什么会被扔掉
+**会被扔掉的**：通用建议、引流钩子、官方文档能查到的、只有结果没有过程的炫耀、已经过时的规则、没有依据的断言。每一条被扔掉的都会写明理由。完整判据和九类反例见 [gap-criteria.md](./references/gap-criteria.md)。
 
-通用建议、引流钩子、官方文档能查到的、只有结果没有过程的炫耀、已经过时的规则、没有依据的断言。每一条被扔掉的都会写明理由。
+## 交付长什么样
+
+![标准化信息差索引交付模板（模板结构示意）](assets/03-sample-gap-brief.jpg)
+
+上图是**模板结构示意**，按 [output-template.md](./references/output-template.md) 的骨架画出，不含任何真实帖子、人名或金额；实际输出由生财 MCP 只读生成。每份交付固定四块：清单与逐字原话、最狠的那条、被排除的内容和理由、回到原文的提醒。
 
 ## 安装
 
@@ -54,10 +66,30 @@ cp -R dunseek-gap-skill .cursor/skills/dunseek-gap          # Cursor
 ## 校验
 
 ```bash
-python3 scripts/validate_skill.py --sync-workspace
+python3 scripts/validate_skill.py                     # 只读校验
+python3 scripts/validate_skill.py --sync-workspace    # 校验通过后同步到父工作区 .agents/skills/dunseek-gap
 ```
 
-检查结构、frontmatter、隐私泄露和脚本零联网。
+检查必需文件、frontmatter、隐私泄露、单文件不超过 2 MB 和脚本零联网。
+
+## 目录结构
+
+```text
+dunseek-gap-skill/
+├── SKILL.md                     # 三条铁律、五类信息差、三步流程与反编造规则
+├── README.md
+├── LICENSE
+├── agents/openai.yaml           # Codex / Antigravity 元数据
+├── assets/                      # README 配图（1600×900，均 < 480 KB，已去元数据）
+│   ├── 01-gap-mining-flow.jpg
+│   ├── 02-opportunity-scoring.jpg
+│   └── 03-sample-gap-brief.jpg
+├── references/
+│   ├── gap-criteria.md          # 准入三问、九类反例、时效窗口
+│   └── output-template.md       # 清单 / 最狠的那条 / 被排除的 / 回到原文
+└── scripts/
+    └── validate_skill.py        # 离线结构与隐私校验
+```
 
 ## 边界
 

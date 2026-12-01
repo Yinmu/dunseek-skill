@@ -1,8 +1,8 @@
 interface:
   display_name: "Dunseek ColabFlow · 有 Google Pro 就有视频工作室"
-  short_description: "使用 gflow（Google Flow CLI）与 google-colab-cli 全链路制作角色一致、Gemini TTS 自然配音、faster-whisper 毫秒级对齐中文字幕的短片"
+  short_description: "用 Google Flow 与 Colab 制作主角连贯、自然配音与对齐字幕的短片"
   brand_color: "#D97706"
-  default_prompt: "使用 $dunseek-colabflow 按 Flow 定妆图 → Veo 3.1 Lite 多镜视频 → Gemini TTS 中文旁白 → Colab 混音与字幕压制 → 销毁会话的流程制作配音短片。"
+  default_prompt: "使用 $dunseek-colabflow 按旁白去 AI 味定稿与 Flow 单会话全首帧过审 → 音频先行（Gemini TTS 中文旁白反推镜长）→ 单会话批量生成多镜视频并逐 2 秒选段 → Colab 云端混音字幕压制与 10 分制终审 → 按唯一会话名用完即焚的流程制作配音短片。"
 
 policy:
   allow_implicit_invocation: true

@@ -26,6 +26,8 @@ REQUIRED_FILES = [
     "LICENSE",
     "agents/openai.yaml",
     "examples/one-topic-three-platforms.md",
+    "references/deep-research-and-brief.md",
+    "references/depth-and-redteam.md",
     "references/creator-archetypes.md",
     "references/title-formulas.md",
     "references/structure-and-rhythm.md",
