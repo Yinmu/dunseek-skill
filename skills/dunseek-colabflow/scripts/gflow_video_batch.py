@@ -22,7 +22,6 @@ import sys
 import time
 from typing import Any
 
-_REEXEC_ENV = "_GFLOW_VIDEO_BATCH_REEXEC"
 _ALLOWED_TOP_KEYS = frozenset(
     {
         "project",
@@ -106,130 +105,97 @@ class BatchPlan:
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Run multiple Flow video generations (i2v/r2v/t2v) inside a single "
-            "FlowApiClient browser session to avoid repeated popup focus steals."
+            "Dunseek ColabFlow 单会话 Flow 视频批处理脚本：在同一 FlowApiClient 浏览器会话内"
+            "完成 i2v/r2v/t2v 多镜连续生成，减少 macOS 反复弹窗抢焦点。"
         )
     )
-    parser.add_argument("--config", required=True, type=Path, help="Path to videos.json manifest.")
+    parser.add_argument("--config", required=True, type=Path, help="视频批处理清单 JSON 路径（例如 videos.json）。")
     parser.add_argument(
         "--project-root",
         type=Path,
         default=None,
-        help="Allowed project root directory (defaults to the manifest directory).",
+        help="允许读写的项目根目录（默认取清单文件所在目录）。",
     )
-    parser.add_argument("--profile", default=None, help="Override gflow profile name.")
-    parser.add_argument("--project", default=None, help="Existing Flow project UUID.")
+    parser.add_argument("--profile", default=None, help="覆盖清单中指定的 gflow 配置档案名。")
+    parser.add_argument("--project", default=None, help="复用的既有 Flow 项目 UUID。")
     parser.add_argument(
         "--project-name",
         default=None,
-        help="Title used when creating a new Flow project inside the session.",
+        help="在当前会话内新建 Flow 项目时使用的标题。",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
         default=None,
-        help="Override output directory for generated clips (must remain within allowed root).",
+        help="覆盖生成视频的输出目录（必须在允许的项目根目录之内）。",
     )
     parser.add_argument(
         "--report",
         type=Path,
         default=None,
-        help="Path for JSON status/credits report (default: <output_dir>/batch_video_report.json).",
+        help="JSON 状态与积分消耗报告输出路径（默认 <output_dir>/batch_video_report.json）。",
     )
     parser.add_argument(
         "--jitter",
         type=float,
         default=None,
-        help="Seconds to pause between shots (overrides manifest jitter_seconds, default: 3.0).",
+        help="镜头间停顿秒数（覆盖清单 jitter_seconds，默认 3.0 秒）。",
     )
     overwrite_group = parser.add_mutually_exclusive_group()
     overwrite_group.add_argument(
         "--resume",
         action="store_true",
-        help="Skip shots whose target output_file already exists and is non-empty.",
+        help="断点续跑：跳过目标 output_file 已存在且非空的镜头。",
     )
     overwrite_group.add_argument(
         "--overwrite",
         action="store_true",
-        help="Explicitly allow replacing existing non-empty output files.",
+        help="显式允许覆盖已存在的非空成片文件。",
     )
     failure_group = parser.add_mutually_exclusive_group()
     failure_group.add_argument(
         "--fail-fast",
         action="store_true",
         default=True,
-        help="Stop immediately on the first failed shot (default).",
+        help="任一镜头失败立即中止后续批处理（默认行为）。",
     )
     failure_group.add_argument(
         "--continue-on-error",
         action="store_true",
-        help="Attempt remaining shots even if one shot fails.",
+        help="某镜头失败后继续尝试剩余镜头。",
     )
     parser.add_argument(
         "--no-credits",
         action="store_true",
-        help="Skip in-session get_credits() checks before and after the batch.",
+        help="跳过批前与批后在同会话内执行的积分余额查询。",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Validate manifest, local image paths, and gflow DTOs offline without launching Chrome.",
+        help="离线预检清单、本地图片路径边界与 gflow 参数对象，不启动 Chrome、不扣积分。",
     )
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Print dry-run or execution summary as JSON to stdout.",
+        help="以 JSON 格式向标准输出打印预检或执行摘要。",
     )
     return parser.parse_args(argv)
 
 
-def _find_gflow_python() -> Path | None:
-    """Locate the Python interpreter inside gflow-cli's virtual environment."""
-    candidates: list[Path] = []
-    env_py = os.environ.get("GFLOW_PYTHON")
-    if env_py:
-        candidates.append(Path(env_py).expanduser())
-    gflow_bin = shutil.which("gflow")
-    if gflow_bin:
-        bin_path = Path(gflow_bin)
-        for parent in (bin_path.resolve().parent, bin_path.parent):
-            for name in ("python", "python3"):
-                candidates.append(parent / name)
-    for cand in candidates:
-        if cand.is_file() and os.access(cand, os.X_OK):
-            return cand
-    return None
-
-
 def _ensure_gflow_runtime() -> None:
-    """Re-exec with gflow-cli's venv Python if the current interpreter lacks gflow_cli."""
+    """确认当前 Python 解释器已安装可导入的 gflow_cli 公开接口（不跨环境发现或拉起外部解释器）。"""
     try:
         import gflow_cli.api.client  # noqa: F401
         import gflow_cli.api.video  # noqa: F401
         return
     except ImportError as exc:
-        if os.environ.get(_REEXEC_ENV) == "1":
-            print(
-                f"ERROR: gflow_cli is still unavailable after re-exec ({exc}).",
-                file=sys.stderr,
-            )
-            raise SystemExit(11) from exc
-        gflow_py = _find_gflow_python()
-        if gflow_py is None:
-            print(
-                "ERROR: Cannot import gflow_cli and could not locate gflow's Python venv. "
-                "Install gflow-cli or set GFLOW_PYTHON=/path/to/gflow-venv/bin/python.",
-                file=sys.stderr,
-            )
-            raise SystemExit(11) from exc
-        env = os.environ.copy()
-        env[_REEXEC_ENV] = "1"
-        argv = [str(gflow_py)]
-        if sys.dont_write_bytecode or env.get("PYTHONDONTWRITEBYTECODE"):
-            argv.append("-B")
-        argv.append(str(Path(__file__).resolve()))
-        argv.extend(sys.argv[1:])
-        os.execve(str(gflow_py), argv, env)
+        print(
+            "错误：当前 Python 解释器无法导入 gflow_cli.api.client / gflow_cli.api.video；"
+            "请先创建固定版本虚拟环境（uv venv --python 3.12 .venv-gflow && uv pip install --python .venv-gflow/bin/python gflow-cli==0.111.0），"
+            "再显式使用 .venv-gflow/bin/python 运行本脚本（含 --dry-run）。",
+            file=sys.stderr,
+        )
+        raise SystemExit(11) from exc
 
 
 def _ensure_within_root(resolved: Path, *, root: Path, field: str) -> Path:
@@ -767,7 +733,13 @@ def _move_output_file(
             f"Refusing to overwrite existing output file without --resume or --overwrite: {dst}"
         )
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(src), str(dst))
+    try:
+        os.replace(src, dst)
+    except OSError:
+        tmp_dst = dst.with_name(dst.name + ".part")
+        with src.open("rb") as f_in, tmp_dst.open("wb") as f_out:
+            shutil.copyfileobj(f_in, f_out, 4 * 1024 * 1024)
+        os.replace(tmp_dst, dst)
     return dst
 
 
@@ -999,7 +971,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             print(json.dumps({"status": "error", "error": str(exc)}, ensure_ascii=False))
         else:
-            print(f"Config error: {exc}", file=sys.stderr)
+            print(f"[配置错误] {exc}", file=sys.stderr)
         return 11
 
     if args.dry_run:
@@ -1009,8 +981,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(_DESKTOP_HINT)
             print(
-                f"Dry-run OK: project={plan.project_id or '(new: ' + plan.project_name + ')'} "
-                f"shots={len(plan.shots)} out_dir={plan.output_dir}"
+                f"[预检通过] project={plan.project_id or '(新建: ' + plan.project_name + ')'} "
+                f"镜头数={len(plan.shots)} 输出目录={plan.output_dir}"
             )
             for row in payload["shots"]:
                 print(
@@ -1024,9 +996,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(
-            f"Batch finished: status={report.get('status')} project={report.get('project_id')} "
-            f"credits_before={report.get('credits_before')} credits_after={report.get('credits_after')} "
-            f"report={plan.report_path}"
+            f"[批处理完成] 状态={report.get('status')} project={report.get('project_id')} "
+            f"批前积分={report.get('credits_before')} 批后积分={report.get('credits_after')} "
+            f"账单报告={plan.report_path}"
         )
     return exit_code
 

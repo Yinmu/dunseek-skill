@@ -2,9 +2,9 @@
 
 ![Dunseek ColabFlow 首屏总览](assets/01-hero-banner.jpg)
 
-**给谁用、解决什么痛点**：只要开通了 Google AI Pro 及以上订阅（并配备本人 Gemini Developer API Key 供自然配音调用），装上这个 Skill，你的 AI 助手（Claude Code / Codex / Cursor / Antigravity）就能把 **Google Flow**、**Gemini TTS** 与 **Google Colab** 串成一条全自动视频工作室流水线——**不用额外买剪辑软件、不用懂分镜与参数、音画混压与字幕渲染全在云端完成**，说一句话就能做出主角连贯、自然配音、Whisper 自动对齐中文字幕的配音短片。
+**给谁用、解决什么痛点**：面向已订阅 **Google AI Pro**（及以上）且符合资格的创作者（符合条件的 Pro 个人账户通常包含 Flow 额度与月度 Colab 计算单元，常见为 200 CU/月；订阅价格、地区与家庭组资格及显卡可用性以 Google 官方当下页面为准，**无需额外开通 Ultra**，按所选模式另配本人 Gemini Developer API Key 或 Google Drive 缓存配置）。装上这个 Skill，你的 AI 助手（Claude Code / Codex / Cursor / Antigravity）就能把 **Google Flow**、**Gemini TTS** 与 **Google Colab（含可选 MiniMax-H3 原生音画同生）** 串成一条云端视频工作室流水线——**不用额外买剪辑软件、不用懂复杂工作流参数**，既能跑省积分的“旁白+多镜”模式，也能在实时分到 **A100 40GB / L4 / T4** 时跑通 **15 秒原生多机位切镜 + 精确中文对口型 + 环境拟音同生** 的故事短片。
 
-> 特别适合想零门槛做出第一条片子的新手入门；熟手也可以直接复用它的云端音画混压与按唯一会话名用完即焚架构。
+> 支持三条工作流：**模式 A（默认 Flow + Gemini TTS + Whisper 字幕）**、**模式 B（可选 Colab MiniMax-H3 原生音画同生，支持 L4 高效档、`--gpu max --unpruned --no-lora --fp16-vae` 仅试 A100/G4 的 15 秒 768p 连贯档、T4 三阶段省算力档 + rclone 无 Pickle 云盘缓存）**，以及 **模式 A+B 双擎混搭**。
 
 ## 实拍流程与成片动态预览
 
@@ -12,141 +12,157 @@
 
 ## 适合谁 / 不适合谁
 
-- **适合**：已有 Google AI Pro（及以上）订阅，想用订阅自带的 Flow 积分与 Colab 算力做出角色前后一致、带自然中文配音和中文字幕的短视频创作者、自媒体作者与 AI 新手。
-- **不适合**：没有 Google AI Pro 及以上订阅、尚未开通 Flow/Colab、无法申请 Gemini Developer API Key，或只想做长篇多轨精剪（Premiere / DaVinci 级精细调色、逐帧关键帧特效）的专业剪辑师。
-- **边界声明**：本 Skill 只编排本地已安装的官方/开源 CLI 并仅在用户本人授权账号内流转当次任务所需素材，不代购额度、不包含任何绕过鉴权或自动狂刷代码。
+- **适合**：已有符合资格的 **Google AI Pro** 及以上订阅（通常包含 Flow 额度与月度 Colab CU，无需 Ultra；实时配额与地区限制以 Google 官方条款为准），想做出角色前后一致、带自然中文配音/字幕，甚至单次 15 秒双人第四面墙生活流对话 + 原生中文对口型短片的创作者与自媒体作者。
+- **不适合**：没有 Google AI Pro 及以上订阅、无法登录本人 Google 账号与 Colab、或需要 Premiere / DaVinci 级逐帧多轨精剪与复杂合成特效的专业剪辑师。
+- **边界声明**：本 Skill 只编排本地已安装的固定版本/官方来源 CLI 并仅在用户本人授权账号内流转当次任务所需素材，不代购额度、不包含任何绕过鉴权或自动狂刷逻辑。
 
-## 真实实测案例：一句话出片，主角零崩坏
+## 双模式能力对比（按镜头需求选路线）
 
-### 案例 1：《橘猫宇航员出征》15.26 秒跨场景短片（实耗 20 Flow 积分）
-
-![案例 1：橘猫宇航员出征全链路](assets/02-case-astronaut-cat.jpg)
-
-只发一句「再做一个橘猫做宇航员出征，在太空看地球的 15s 短片」：
-1. **主角定妆（0 Flow 积分）**：先调用 Nano Banana 2.1 生成 1 张 `1376×768` 定妆图，锁死胖橘圆脸、白色宇航服与胸口蓝色猫爪徽章；
-2. **双镜跨场景（共 20 Flow 积分）**：镜头 1 走 `i2v`（图生视频）穿雾出征，镜头 2 走 `r2v`（参考图生视频）切入太空空间站穹顶舷窗俯瞰地球，角色外观与徽章纹丝未变；
-3. **自然配音与云端压制（0 Flow 积分，需 `GFLOW_CLI_GEMINI_TTS_API_KEY`）**：用 Gemini TTS（`Puck` 音色，调 `generativelanguage.googleapis.com`）生成 `12.27s` 中文旁白，传到唯一命名的 Colab T4 会话（`colab new -s <唯一会话名> --gpu T4`）跑 `-16 LUFS` 混音 + `18%` 原生环境底噪 + Whisper（`15.79s`）自动对齐字幕，云端压出 `1280×720` MP4（原文端到端观察耗时约 `2 分 14 秒`，其中云端压制 `64.39s`、会话生命周期 `85.04s`），交付后立即执行 `colab stop -s <唯一会话名>` 停表并经 `colab sessions` 与 `colab usage` 核验释放。
-
-### 案例 2：《深夜雨天橘猫咖啡馆》22.59 秒三镜叙事短片（实耗 30 Flow 积分）
-
-![案例 2：深夜雨天橘猫咖啡馆三镜连贯](assets/04-case-midnight-cafe.jpg)
-
-从手冲特写、正脸暖心递咖啡切到雨窗外远景，同一只戴圆框眼镜、穿绿围裙的橘猫跨越三个机位依旧形象统一，结尾完整保留雨夜环境底噪与双行白色电影字幕。
-
-## 5 步全自动流水线与实测账单
-
-![5步全自动流水线与实测账单](assets/03-workflow-and-cost.jpg)
-
-> **新版流程顺序已升级为「音频先行（Audio-First）」**：**① 一句话想法与旁白去 AI 味定稿** → **② 单会话定妆与全首帧出图（参考图 `ref` + 固定外貌文字锚点双保险，全首帧过审确认门禁）** → **③ 先跑 0 Flow 积分的 Gemini TTS 合成中文旁白并测算分句时长与气口，反推每镜精确 `duration`** → **④ 按实测时长单会话生成角色一致多镜视频，并逐 2 秒量化选段去穿帮** → **⑤ Colab 云端混压字幕、挑剔审片官 10 分制终审与按唯一会话名停表即焚**。（注：上方示意配图展示的是早期先拍视频再配音的基线实测顺序，当前 `SKILL.md` 已升级为音频先行与双阶审片闭环。）
-
-以下为连续制作上述两条短片时的真实终端实测记录（统计含中途重制与烟雾验证；月度赠送权益受 Google 地区、年龄、家庭组及账号条款限制，具体以本人官方实时页面为准）：
-
-| 实测项目 | 画面与配音方案 | 实耗 Flow 积分 | 实耗 Colab 算力 |
-|---|---|---|---|
-| 短片 1：深夜雨天橘猫咖啡馆（`22.59 秒 · 3 镜`） | Nano Banana 定妆 + 3 段 `veo_3_1_lite` + Gemini TTS + Colab 压制 | **30 积分**（`1,050 → 1,020`） | **约 0.10 单元** |
-| 短片 2：橘猫宇航员出征望地球（`15.26 秒 · 2 镜`） | Nano Banana 定妆 + 2 段 `veo_3_1_lite` + Gemini TTS + Colab 压制 | **20 积分**（`1,020 → 1,000`） | 几乎 0 波动（前后显示 `448.70`） |
-| **两片连跑合计（含 3 轮云端压制）** | **2 张定妆图 + 5 段视频 + 2 条自然配音 + 3 轮压制** | **共 50 Flow 积分**（不含独立 TTS API） | **共 0.17 计算单元**（`448.87 → 448.70`） |
-
-> 按上述单价推算，两条完整成片仅花掉月度参考 1,000 Flow 积分的 **5%**（约够做 33–50 条同款短片）和 200 Colab 计算单元的不足 **0.1%**，所有重耗时混压与字幕渲染均在云端完成。
-
-## 3 步快速上手（不用自己敲复杂命令）
-
-1. **安装 Skill 与依赖并完成本人授权**：按下方「接入与授权步骤」装好 `gflow-cli` 与 `google-colab-cli`，先关掉默认遥测再完成 Flow 授权、`GFLOW_CLI_GEMINI_TTS_API_KEY` 配置与 Colab 授权；
-2. **直接说一句人话发指令**（不用写提示词模板或学分镜术语）：
-   - `用 dunseek-colabflow 帮我做一个橘猫当宇航员出征、在太空看地球的 15 秒配音短片。`
-   - `用 dunseek-colabflow 帮我做一个深夜雨天橘猫在咖啡馆端热拿铁的 22 秒短片。`
-   - `用 dunseek-colabflow 帮我做一条 15 秒产品故事短片，做完把成片、各镜头截帧和真实消耗账单发我。`
-3. **审首帧、音频先行再出片与收账单**：多镜短片会先交付去 AI 味后的旁白脚本与全套首帧预览图确认；确认后 AI 会先合成自然中文配音测算各句耗时，再按实测时长单会话批量生视频、做双阶量化审片，最终交付 720p MP4 成片、逐镜实拍截帧与真实积分/算力账单，并在交付前按唯一会话名销毁本次临时 Colab 会话。
-
-## 实测避坑提醒（7 个关键细节）
-
-1. **为每次任务分配唯一 Colab 会话名**：`google-colab-cli` 本机状态库按会话名保存（`sessions[state.name]`），并发任务若共用同一个会话名会相互覆盖映射导致停错实例；创建（`colab new -s <唯一会话名> --gpu T4`）、传文件、执行、拉取与停机（`colab stop -s <唯一会话名>`）必须全程使用同一个唯一会话名；
-2. **Colab 长耗时命令要加 `--timeout 300`**：`colab exec` 默认 30 秒无输出会断连，装依赖、跑 Whisper 或视频压制时必须加宽超时；
-3. **新版 Colab 运行 `faster-whisper` 需留意音轨预处理**：遇到 PyAV 或 CUDA 库兼容报错时，先转纯音频（如 WAV/PCM）并以稳妥配置完成识别对齐，避免中途卡死；
-4. **首次必先执行 `gflow telemetry off`，且切勿死循环刷量**：默认按正常创作节奏先跑单镜核对单价（`veo_3_1_lite` 默认 10 积分/段）再继续，并留意 `GFLOW_CLI_GEMINI_TTS_API_KEY` 所属套餐的配额与计费说明；
-5. **macOS 低打扰单会话批处理 + 桌面 2 引导**：`gflow` 依赖真实有头 Chrome 处理页面交互与 reCAPTCHA，逐镜调用 CLI 会反复弹窗抢焦点。建议**阶段一**多张首帧图统一改用 `gflow run --config batch.json`（支持 `"ref": "batch:N"` 串行引用），**阶段二**多镜视频先用 `python3 scripts/gflow_video_batch.py --config videos.json --dry-run` 离线校验、再在同一会话内完成建项目、查余额与整批生成（脚本强制限制清单与输出路径在项目根目录内、仅允许 `.png/.jpg/.jpeg/.webp` 图片输入，且未传 `--resume` 或 `--overwrite` 时拒绝覆盖已有成片）；唯一 Chrome 窗口弹出后可拖到 macOS 独立「桌面 2」后台续跑（不改系统代理、不绕过人机验证，但首次冷启及偶发内部 `bring_to_front` 时仍可能切回前台一次）。
-6. **音频先行 + 全首帧过审再烧视频（省分防废镜）**：动用最贵的视频积分前，先完成旁白去 AI 味定稿（事实零篡改、删排比与套话、附 3 行删改自检）并用「参考图 `ref` + 固定文字外貌锚点」双保险出齐全部首帧预览图交用户确认；过审后先跑 0 Flow 积分的 Gemini TTS 测算每句时长与气口，反推每镜精确 `duration` 再进阶段二生视频，避免先盲拍再凑配音导致浪费积分；
-7. **双阶量化审片与反幻觉复核**：原片先按每 2 秒打分剔除穿帮、僵住、模糊或杂音区间再入镜（看不清不许猜）；成片再用“挑剔审片官”按同类爆款 10 分制逐项核查画面、节奏与声音，且 AI 报出的每个问题秒数在返工前都须人工对照原片/成片核实，防止时间偏移或幻觉误改。
+| 维度 | 模式 A（默认 · Flow + Gemini TTS + Colab 压制） | 模式 B（可选 · Colab MiniMax-H3 音画同生） |
+|---|---|---|
+| **核心能力** | 主角定妆 0 积分 + 多镜画面（Veo 3.1 单镜最高 8s；Omni 1.2 Flash 单镜可达 3–15s `720p`）+ 自然中文旁白 + Whisper 自动对齐字幕 | **画面 + 多角色中文开口对口型台词 + 原生 `<scenetrans>` 跨切不断气 + 环境拟音一次同生**（支持 `t2va`/`i2va`/`fl2va`） |
+| **适用镜头** | 故事解说、跨场景空镜、大景运镜 | 人物真实互动对话、需要声场连贯 15 秒切镜与精准动作拟音同步 |
+| **算力与花费** | 单镜 10 Flow 积分（`veo_3_1_lite`）+ 极低 Colab T4 压制单元 | 0 Flow 积分（Nano Banana 2.1 0 积分首帧锁角）+ 本人 Colab 账户实时可分配 GPU（**L4 / A100 40GB 高清档** 或 **T4 省算力档**，可用性视实时配额而定） |
+| **云端缓存** | 随用随开、拉回即销毁，无需大模型缓存 | 支持 `rclone`（`drive.file`）一次性授权后免弹窗读写本人 Google Drive `MiniMax-H3-Cache/` |
+| **双擎混搭** | 远景与转场镜走 **模式 A**，主角近景开口说台词镜头走 **模式 B**，统一压制成片 | 同左 |
 
 ---
 
-## 外部依赖与安装来源
+## 真实实测案例与基准账单
 
-本 Skill 包含流程说明、宣传配图、纯本地离线校验脚本（`scripts/validate_skill.py`）以及本地单会话批处理包装脚本（`scripts/gflow_video_batch.py`，仅调用本机 `gflow-cli` 公开 Python API `FlowApiClient`，不自带独立网络客户端或任何绕过逻辑），执行短片制作时依赖以下开源命令行工具及用户本人账号下的对应服务权限：
+### 案例 1：《橘猫宇航员出征》15.26 秒跨场景短片（模式 A · 实耗 20 Flow 积分）
 
-1. **`gflow-cli`**（提供 `gflow` 命令）
-   - 来源：PyPI 页面 `https://pypi.org/project/gflow-cli/`，开源仓库 `https://github.com/ffroliva/gflow-cli`（MIT 协议，第三方开源项目）
-   - 用途：驱动 Google Flow 生成主角定妆图（Nano Banana 2.1）与多镜视频（Veo 3.1 Lite），并经 Gemini Developer API 合成中文旁白（Gemini TTS）
-2. **`google-colab-cli`**（提供 `colab` 命令）
-   - 来源：PyPI 页面 `https://pypi.org/project/google-colab-cli/`，官方开源仓库 `https://github.com/googlecolab/google-colab-cli`
-   - 用途：在用户本人名下的临时 Colab GPU 实例上完成混音、`faster-whisper` 字幕对齐与 720p MP4 压制
-3. **本机 `ffprobe`**（来自 FFmpeg，可选但推荐）：仅用于在本地核验成片分辨率、时长与音轨完整性
+![案例 1：橘猫宇航员出征全链路](assets/02-case-astronaut-cat.jpg)
 
-## 接入与授权步骤
+1. **主角定妆（0 Flow 积分）**：Nano Banana 2.1 生成 `1376×768` 定妆图，固定胖橘圆脸、白宇航服与蓝色猫爪徽章；
+2. **双镜跨场景（20 Flow 积分）**：镜头 1 `i2v` 出征 + 镜头 2 `r2v` 切到太空空间站舷窗，角色造型前后一致；
+3. **自然配音与云端压制**：Gemini TTS（`Puck` 音色）生成 `12.27s` 中文旁白，在唯一命名的 Colab T4 会话完成 `-16 LUFS` 混音、`18%` 原生底噪叠加与 `faster-whisper` 字幕对齐压制 `1280×720` MP4（原文端到端观察耗时约 `2 分 14 秒`，云端压制执行 `64.39s`），交付后立即停机释放。
 
-1. **安装两个 CLI**（推荐用 `uv`，也可使用 `pipx` 或 `pip`）：
+### 案例 2：《深夜雨天橘猫咖啡馆》22.59 秒三镜叙事短片（模式 A · 实耗 30 Flow 积分）
+
+![案例 2：深夜雨天橘猫咖啡馆三镜连贯](assets/04-case-midnight-cafe.jpg)
+
+从手冲特写、正脸暖心递咖啡切到雨窗外远景，同一只戴圆框眼镜、穿绿围裙的橘猫跨越三个机位连贯出镜，结尾完整保留雨夜环境底噪与双行白色电影字幕。
+
+### 案例 3（v0.2.0 门面实拍）：《雨夜手作小铺打烊》15.08 秒双人第四面墙生活流（模式 B · 0 Flow 积分 + 6.02 Colab CU）
+
+![案例 3：雨夜手作小铺打烊三幕对照](assets/05-case-rainy-craftshop-h3.jpg)
+
+![雨夜手作小铺打烊 15 秒实拍动图预览](assets/rainy-craftshop-h3-preview.gif)
+
+1. **为什么不用 3 段拼接**：多条 5 秒短镜硬拼容易产生画面与声场割裂、角色盯着镜头背台词也显刻意；本片改走 **单次 `15.08s`（`362` 帧@`24fps`）原生多机位 `<scenetrans>` + 第四面墙自然对话**；
+2. **Pro 账号实测 A100 40GB 满血画质与口型（视云端实时可用性而定）**：Flow Nano Banana 2.1 生成首帧定妆（**0 Flow 积分**，`22,385 → 22,385`），本次在个人 **Google AI Pro 账号**下成功于 Colab 分配到 `NVIDIA A100-SXM4-40GB`，跑 `--gpu max --unpruned --no-lora --fp16-vae`（`31.70 GiB` 非裁剪底模 + `fp16` Video VAE + 20 步原生采样），输出 `1344×768` 双人对口型成片（两机位跨切不断气 + 结尾机械拉绳关灯熄灯声），本地 `faster-whisper` 无提示词盲测识别全部 **44/44 个中文台词汉字**（四句中文台词含标点 54 字符），总耗 **`6.02 CU`**（`439.83 → 433.81`）；
+3. **随用随焚、零多余消费**：生成完通过随机安全临时文件拉回本地并校验 SHA-256，经 EQ/响度微调与字幕压制后在 `finally` 无条件停机并强制通过 `colab sessions` 核验销毁；按本次 `6.02 CU` 折算可作为单条成本参考（非固定承诺，实际取决于实时可用性、区域与当下费率），若仅做 ~5 秒快测，也可切 **L4 Turbo 档（3 镜实耗 `0.75 CU`）** 或 **T4 省算力档**。
+
+### 案例 4：模式 A 五步旁白路线图与全量实测账单总表
+
+![模式 A 五步旁白路线图（完整双模式 6 阶段流程见 SKILL.md）与实测账单](assets/03-workflow-and-cost.jpg)
+
+> 注：上图展示模式 A 的五步旁白简化路线图与早期两条短片账单；引入模式 B（MiniMax-H3）与终审核验后的完整 6 阶段流程见 [SKILL.md](SKILL.md)。
+
+| 实测项目 | 配置与方案 | 实耗 Flow 积分 | 实耗 Colab 算力 |
+|---|---|---|---|
+| **短片 1**：深夜雨天橘猫咖啡馆（`22.59s · 3 镜`） | 模式 A：Nano Banana + 3× `veo_3_1_lite` + Gemini TTS + T4 压制 | **30 积分**（`1,050 → 1,020`） | **约 0.10 单元** |
+| **短片 2**：橘猫宇航员出征望地球（`15.26s · 2 镜`） | 模式 A：Nano Banana + 2× `veo_3_1_lite` + Gemini TTS + T4 压制 | **20 积分**（`1,020 → 1,000`） | 两片含 3 轮压制共 **0.17 单元** |
+| **H3 门面成片**：雨夜手作小铺打烊（`15.08s · 原生切镜`） | 模式 B（A100 40GB）：`1344×768` 非裁剪底模 + `fp16` VAE + 20 步原生无蒸馏 + `<scenetrans>` | **0 积分**（`22,385 → 22,385`） | **6.02 计算单元**（`439.83 → 433.81`，含临时 SSD 拉取权重与推理 `2140.21s`） |
+| **H3 快速档（L4 Turbo）**：3 条 ~5 秒对口型镜头 | 模式 B（L4 22.5GB）：`int8_convrot` 裁剪版 + 8 步 Turbo LoRA | **0 积分** | **0.75 计算单元**（`440.95 → 440.20`） |
+| **H3 冷缓存首跑（Tesla T4）**：5.17 秒雨夜录音棚 | 模式 B（T4 15GB）：三阶段 GGUF `Q4_K_M` + Turbo v4 + `rclone` 备份 `31.52 GiB` 权重 | **0 积分**（首跑 `4344.25s`，含入盘 `1529.5s`） | **1.51 计算单元**（`442.55 → 441.04`） |
+
+> 注：以上数据均来自本人账号终端 `gflow credits`、`colab usage`、`h3_batch_report.json` 与 `batch_video_report.json` 实测记录；具体耗时与计算单元扣除以你当次账号配额与云端实时调度为准。
+
+---
+
+## 快速上手步骤
+
+1. **按顺序完成固定版本 CLI 与模式 A 批处理虚拟环境安装及个人授权（首次使用必关遥测）**：
    ```bash
-   uv tool install gflow-cli
-   uv tool install google-colab-cli
-   ```
-2. **先关闭默认遥测，再完成 `gflow` 授权与额度查看**：
-   ```bash
-   gflow telemetry off   # 必须先执行：关闭 gflow-cli 默认开启的周度统计遥测
-   gflow auth            # 按提示在浏览器登录本人 Google 账号（需含 Google AI Pro 及以上订阅）
-   gflow credits user    # 只读查看当前用户 Flow 积分余额，确认授权生效
-   ```
-3. **配置 Gemini TTS API Key**（用于自然中文配音）：
-   ```bash
+   uv tool install gflow-cli==0.111.0
+   uv tool install google-colab-cli==0.8.0
+   # 仅模式 A 批处理脚本需要：创建显式固定版本运行环境（Python >= 3.11）
+   uv venv --python 3.12 .venv-gflow
+   uv pip install --python .venv-gflow/bin/python gflow-cli==0.111.0
+   gflow telemetry off
+   gflow auth
+   gflow credits user
    export GFLOW_CLI_GEMINI_TTS_API_KEY="<你的 Gemini API Key>"
+   colab usage
    ```
-   - `gflow-cli` 的 Gemini TTS 不会扣除 Flow 积分，但底层强制校验该环境变量并调用 Gemini Developer API；密钥请在本人 Google AI Studio 后台创建并写入个人环境变量，切勿写进仓库或公开对话。
-4. **完成 `colab` 授权**：
-   ```bash
-   colab usage           # 首次运行按提示通过 OAuth 2.0 浏览器流程授权本人 Google 账号
-   ```
-   - `google-colab-cli` 默认请求的 OAuth 权限范围包括 `userinfo.email`、`cloud-platform`、`drive.file`（含 `openid` / `userinfo.profile` / `colaboratory`）；OAuth Token 默认写入**本机系统 keyring**（`~/.config/colab-cli/token.json` 仅为旧版迁移路径），不会写入本 Skill 目录或任何代码仓库。
+   - 如使用模式 B，建议通过 `rclone` 本机一次性完成 `drive.file` 范围授权并保存为 `./.rclone.conf`（`chmod 600`，不要写入版本库），避免每次开新 Colab GPU 都弹出网页点挂载。
+2. **跑本地环境预检与离线验证**：
+   - 模式 A 预检（需用已装 `gflow-cli` 的虚拟环境）：`.venv-gflow/bin/python scripts/preflight_check.py --mode flow`
+   - 模式 A 批处理离线试跑：`.venv-gflow/bin/python scripts/gflow_video_batch.py --config videos.json --dry-run`
+   - 模式 B（MiniMax-H3）预检（纯标准库，直接用 `python3`）：`python3 scripts/preflight_check.py --mode h3 --rclone-conf ./.rclone.conf`
+   - 本地技能包完整性校验：`python3 scripts/validate_skill.py`
+3. **一句人话跑全流程（先审首帧再出片）**：
+   - 模式 A：`用 dunseek-colabflow 帮我做一个橘猫当宇航员出征的 15 秒配音短片，先出脚本和 0 积分首帧给我看。`
+   - 模式 B（H3 满血 15 秒）：`用 dunseek-colabflow 的 H3 模式（--gpu max 优先尝试 A100/G4，视实时可用性与配额而定），帮我做一条 15 秒双人生活流对话短片（原生 <scenetrans> 切镜），先出 0 积分首帧过审后再上云端生成。`
+   - 本机可通过 `python3 scripts/colab_h3_runner.py --config h3_jobs.json --gpu max --unpruned --no-lora --fp16-vae --dry-run` 先做离线预检。
 
-## 所需权限说明
+---
 
-- **本机命令行执行权限**：仅用于运行 `gflow`、`colab` 与可选 `ffprobe` 完成本次短片的生成、文件收发、按唯一会话名销毁和成片核验；不扫描或读取无关本地目录与其他工具凭证。
-- **Google Flow 会话权限**（经由 `gflow auth`）：仅在用户本人账号下调用图像/视频生成接口及执行 `gflow credits user` 查询积分余额；生成前先用单条镜头确认单价，避免无预算约束的批量消耗。
-- **Gemini Developer API Key 权限**（经由 `GFLOW_CLI_GEMINI_TTS_API_KEY`）：仅在合成中文旁白时调用 `generativelanguage.googleapis.com`（不传视频或无关本地文件）；实际速率、配额与计费遵循本人密钥所属套餐条款。
-- **Google Colab 运行时权限**（经由 `google-colab-cli` OAuth 2.0，含 `userinfo.email` / `cloud-platform` / `drive.file` 等范围）：仅用于创建本人名下唯一的临时 GPU 会话（`colab new -s <唯一会话名> --gpu T4`）、上传本次任务音视频与脚本、安装字体与 `faster-whisper`、拉回成片与截帧，并在完成后立即执行 `colab stop -s <唯一会话名>` 销毁该会话。
+## 外部依赖、命令行工具与开源许可声明（K5 / K6 / K7 / R3）
 
-## 数据处理边界与安全说明
+本 Skill 包内含说明书、配图、仅用 Python 标准库的离线校验/预检与本机调度脚本（`scripts/validate_skill.py`、`scripts/preflight_check.py`、`scripts/colab_h3_runner.py`）、Flow 单会话批处理脚本（`scripts/gflow_video_batch.py`）以及 Colab MiniMax-H3 远端编排脚本组（`scripts/h3_remote_*.py`）。使用过程中涉及的全部外部能力、固定版本与许可证边界如下：
 
-- **仅上传本次任务素材**：上传至 Colab 远程临时工作目录的仅限本次短片所需的镜头视频、合成旁白音频与混音/字幕脚本，绝不上传无关本机文件、环境变量或账号凭证。
-- **仅在用户本人授权的 Google 服务内流转**：提示词、角色定妆图与视频在本人 **Google Flow** 账号处理；旁白文本发往本人 Key 绑定的 **Gemini Developer API**（`generativelanguage.googleapis.com`）；混音压制在本人 **Google Colab** 临时会话运行。本 Skill 不含任何自建中转服务器或额外数据上报。
-- **主动关闭遥测与按唯一会话名精确销毁**：首次运行前强制执行 `gflow telemetry off` 关闭 `gflow-cli` 周度遥测；成片与截帧拉回本地后立即执行 **`colab stop -s <唯一会话名>`** 销毁本次任务会话（远程临时目录随之清除），并通过 `colab sessions` 确认该会话已消失、再用 `colab usage` 复核算力余额。
-- **敏感素材提醒**：请勿在提示词、旁白或参考素材中放入个人敏感隐私、未授权他人肖像或机密商业信息。
+1. **可选：生财 MCP（`scys-mcp`）运行进度上报**：使用生财 MCP 执行可选运行进度上报时，需要先按照 `https://scys.com/onepage/mcpHelp` 接入生财 MCP（仅上报进度事件键、耗时时间与标准失败类别，绝不上报用户台词、本地路径或成片；未接入或关闭上报时自动跳过）。
+2. **命令行工具与固定源码来源**：
+
+| 工具名 | 用途 | 固定版本与官方安装方式 | 所需权限与许可 |
+|---|---|---|---|
+| `gflow` | 调用 Google Flow（Nano Banana 2.1 / Veo 3.1 Lite）及 Gemini TTS（第三方 PyPI `gflow-cli`） | `uv tool install gflow-cli==0.111.0`（批处理另有 `.venv-gflow` 安装同版本包） | 本机执行、Chrome 交互、本人 Flow 登录与 `GFLOW_CLI_GEMINI_TTS_API_KEY`（`MIT`） |
+| `colab` | 创建、收发文件、执行远端脚本与停止本人 Colab 会话（Google Colab 官方 `google-colab-cli`） | `uv tool install google-colab-cli==0.8.0` | 本机执行与 Google Colab OAuth 2.0（含 `userinfo.email`/`cloud-platform`/`drive.file`，`Apache-2.0`） |
+| `uv` | 按固定版本安装 `gflow-cli` / `google-colab-cli` 工具及创建 `.venv-gflow` | 官方 `uv` 安装渠道 | 仅本机受限安装权限 |
+| `rclone` | 本机一次性生成受限凭证并在 Colab 内自动读写本人云盘 `MiniMax-H3-Cache/` | 本机官网/包管理器安装；Colab 通过 `apt-get` 安装 | Google Drive `drive.file` 权限（`0600` 凭据仅存本机或临时云端） |
+| `ffmpeg` / `ffprobe` | 本地 EQ 音频调音、流完整性核验及 Colab 云端混压压制字幕 | 本机可选安装；Colab 通过 `apt-get` 安装 | 仅对当次任务 MP4 文件读写或只读检测 |
+| `python3` | 执行本地及远端控制/推理脚本 | 纯标准库本机脚本兼容 Python 3.9+；模式 A 批处理 `.venv-gflow/bin/python` 需 Python 3.11+；Colab 远端推理环境需 Python 3.11+ | 仅限于当前任务工作目录内执行 |
+| `apt-get` / `git` / `aria2c` / `curl` / `nvidia-smi` | 仅在用户本次创建的临时 Colab GPU 实例内按固定提交与 clean 校验部署开源 ComfyUI（`GPL-3.0`：`82994d9cb928d3d88cbf1c0e02d87a715aca6398` / `9a9fdb10ed144ce760d9682cb247526ea23cc525`）、VideoHelperSuite（`GPL-3.0`：`775ae691ecbab6a6d09a2c186f95d130cf8a10d3`）、ComfyUI-GGUF（`Apache-2.0`：`6ea2651e7df66d7585f6ffee804b20e92fb38b8a`）、ComfyUI-MiniMax-H3-Turbo（`Apache-2.0`：`55fee864dd7b2976b1c4ce3c3d5f7968f181409f`），经 `--index-url https://pypi.org/simple` 与固定版本约束安装 Python 依赖，拉取 Hugging Face 固定版本权重并核验字节数与 SHA-256（`Comfy-Org/MiniMax-H3` `4b53a35191437de05370da548e59aeabe2a5a09a` 与 `Abiray/MiniMax-H3-Pruned-GGUF` `76061e7fe4866dbc68903bfdf852430f0f1b2487` 均受 **`MiniMax-H3 Community License Agreement`** 约束；`larryvrh/MiniMax-H3-Turbo-Lora` `43a74557ac3f6539db8e0f2a959d03feb7a81480` 为 `Apache-2.0`），请求容器回环 `127.0.0.1:8188` 及只读显存监控 | Colab 基础镜像自带或容器内从 Ubuntu/PyPI 官方源按锁安装 | 仅作用于用户本人当次临时 Colab 容器内部；上述第三方代码与模型各自适用原协议，不适用本包 MIT 协议 |
+
+### 视觉资产来源与版权声明（R3）
+
+包内 `assets/` 下全部 7 项素材（`01-hero-banner.jpg`、`02-case-astronaut-cat.jpg`、`03-workflow-and-cost.jpg`、`04-case-midnight-cafe.jpg`、`05-case-rainy-craftshop-h3.jpg`、`colabflow-promo-preview.gif`、`rainy-craftshop-h3-preview.gif`）均由本 Skill 作者使用本人账户实跑 Google Flow（Nano Banana 2.1 / Veo 3.1 Lite）与 MiniMax-H3 产出的原始成片截帧及自制排版对照图，未搬运第三方图库、他人文章或带水印素材；图版排版归本包 `MIT` 协议，所含 AI 生成视频/图像帧的商用边界同步遵循 Google 与 MiniMax-H3 各自上游许可。
+
+## 数据用途、保存方式与发送去向（P3 说明）
+
+- **上传范围**：上传至 Colab 临时实例 `/content` 的文件严格限定为当次任务的音视频素材、首尾帧参考图、任务配置 JSON、推理脚本与（可选）专用 `[h3drive]` `.rclone.conf`，绝不读取或上传无关本机目录、浏览器历史、SSH 密钥或其他应用凭证。
+- **保存方式与保留/删除边界**：本地成片、截帧与 `batch_video_report.json` / `h3_batch_report.json` 均经安全随机临时文件校验后写入用户指定 `--project-root` 内（脚本强制校验路径不逃逸且拒绝符号链接）；模式 B 的模型权重（`models/`）与无 Pickle 条件张量缓存（`conditioning/*.safetensors`）可选择保存在用户本人 Google Drive `MiniMax-H3-Cache/` 中。**默认不向 Google Drive 上传最终成片**；仅当任务清单显式传入 `"cache_video_to_drive": true` 且启用云盘后端时，才额外备份至 `MiniMax-H3-Cache/videos/`，用户可随时在个人云盘自行查看保留期限或删除对应文件。
+- **发送去向**：仅在用户本人 Google 账号名下的 **Google Flow**、**Gemini Developer API**（`generativelanguage.googleapis.com`）、**Google Colab** 与 **Google Drive** 内流转；任务拉回本地后在 `finally` 无条件按唯一会话名停机并用 `colab sessions` 执行 fail-closed 销毁核验，绝无第三方中转服务或隐蔽回传。
+
+## 已知局限
+
+- **配额与卡型不确定性**：是否拥有每月 200 Colab CU 取决于 Google AI Pro 当时地区、年龄、平台及家庭组资格；Colab 每次能否分到 **A100 / L4** 也取决于实时云端可用性与配额，不保证固定价格或必得高配卡。T4 凭三阶段进程隔离可压住 ~8.7 GiB 宿主机内存跑通，但单镜采样仍约 40 分钟（A100 15 秒 20 步无蒸馏满血档实测总耗时约 `2140s`）。
+- **人工审核不可省略**：无论 Flow 还是 H3，都不保证单次盲出 100% 零穿帮或绝对口型完美；务必先审全首帧定妆，并在成片交付前亲眼/亲耳核验重点秒数。
+- **macOS 弹窗提示**：`gflow` 需使用有头 Chrome，阶段初始化或内部超 120s 轮询时仍可能切回前台一次。
 
 ## 目录结构
 
 ```text
 dunseek-colabflow-skill/
-├── SKILL.md                    # 完整执行流程、交付要求与验收清单
-├── README.md                   # 图文宣传册、安装来源、接入步骤、权限与数据边界说明
-├── assets/                     # 宣传册配图（JPG 均 < 500KB、GIF < 2MB，且均已脱敏）
+├── SKILL.md                      # 完整双模式工作流指令、门禁、K5/K6/K7/P3/R3 声明与审片标准
+├── README.md                     # 图文说明、双模式对比、固定版本安装、实测基准、许可清单与边界
+├── manifest.json                 # SkillHub v0.2.0 元数据、示例提问、更新日志与 runEvents 声明
+├── LICENSE                       # MIT 协议（仅覆盖本 Skill 自有脚本与文档，不含第三方模型/仓库）
+├── agents/openai.yaml            # Codex / Antigravity 元数据
+├── assets/                       # 作者实测自产宣传配图（JPG < 500KB、GIF < 2MB）
 │   ├── 01-hero-banner.jpg
 │   ├── 02-case-astronaut-cat.jpg
 │   ├── 03-workflow-and-cost.jpg
 │   ├── 04-case-midnight-cafe.jpg
-│   └── colabflow-promo-preview.gif
-├── LICENSE                     # MIT 协议
-├── agents/openai.yaml          # Codex / Antigravity 元数据
+│   ├── 05-case-rainy-craftshop-h3.jpg
+│   ├── colabflow-promo-preview.gif
+│   └── rainy-craftshop-h3-preview.gif
 └── scripts/
-    ├── validate_skill.py       # 离线结构与隐私脱敏校验脚本
-    └── gflow_video_batch.py    # 基于 FlowApiClient 的单会话视频批处理脚本
+    ├── preflight_check.py        # 本地环境预检脚本（flow / h3 / hybrid）
+    ├── validate_skill.py         # 离线结构、清单、防 Pickle/保留会话回归与隐私脱敏校验脚本
+    ├── gflow_video_batch.py      # 基于 FlowApiClient 的单会话 Flow 视频批处理脚本
+    ├── colab_h3_runner.py        # MiniMax-H3 本机统一调度入口（无条件 fail-closed 停机 + 边界检查）
+    ├── h3_remote_ctl.py          # Colab 远端独立会话拉起与 SHA-256 分块传输控制器
+    ├── h3_remote_setup.py        # Colab L4/G4/A100 固定提交与 SHA-256 校验初始化脚本
+    ├── h3_remote_infer.py        # Colab L4/G4/A100 音画同生推理（8 步 Turbo / 20 步原生无蒸馏）
+    └── h3_remote_t4.py           # Colab T4 三阶段进程隔离与无 Pickle .safetensors 推理流水线
 ```
 
-## 本地校验与同步
+## 本地离线校验
 
-- **日常只读校验**（推荐，安全不改动外部目录）：
-  ```bash
-  python3 scripts/validate_skill.py
-  ```
-- **可选：覆盖同步到本地 `.agents/skills/dunseek-colabflow` 镜像**：
-  ```bash
-  python3 scripts/validate_skill.py --sync-workspace
-  ```
-  *(注意：`--sync-workspace` 会先在临时目录暂存并校验后再原子替换 `.agents/skills/dunseek-colabflow`，失败时自动回滚；若镜像目录中有尚未回写的本地修改，运行前仍建议先备份。)*
+```bash
+python3 scripts/validate_skill.py
+```

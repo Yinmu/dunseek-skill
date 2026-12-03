@@ -1,8 +1,8 @@
 interface:
   display_name: "Dunseek ColabFlow · 有 Google Pro 就有视频工作室"
-  short_description: "用 Google Flow 与 Colab 制作主角连贯、自然配音与对齐字幕的短片"
+  short_description: "用 Google Flow 与 Colab 制作角色一致短片，支持 Gemini TTS 旁白字幕与可选 MiniMax-H3 原生音画同生"
   brand_color: "#D97706"
-  default_prompt: "使用 $dunseek-colabflow 按旁白去 AI 味定稿与 Flow 单会话全首帧过审 → 音频先行（Gemini TTS 中文旁白反推镜长）→ 单会话批量生成多镜视频并逐 2 秒选段 → Colab 云端混音字幕压制与 10 分制终审 → 按唯一会话名用完即焚的流程制作配音短片。"
+  default_prompt: "使用 $dunseek-colabflow 先运行 scripts/preflight_check.py 做本地环境预检，按模式 A（Flow+Gemini TTS+Colab Whisper 字幕）或可选模式 B（Colab MiniMax-H3 云端原生对口型音画同生，按云端实时可用性适配 --gpu max A100/G4 档、L4 高效档与 T4 三阶段省算力档 + rclone 无 Pickle 云盘缓存）制作短片；坚持先审剧本台词与 0 积分全首帧再烧视频，无条件按唯一会话名 fail-closed 停机并交付真实账单。"
 
 policy:
   allow_implicit_invocation: true

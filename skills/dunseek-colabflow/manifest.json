@@ -1,0 +1,36 @@
+{
+  "code": "dunseek-colabflow",
+  "version": "0.2.0",
+  "type": "skill",
+  "displayName": "Dunseek ColabFlow · 有 Google Pro 就有视频工作室",
+  "description": "面向符合条件的 Google AI Pro 及以上个人账户，用本人 Flow 与 Colab 算力制作角色一致短片：默认模式 A 支持 Flow 多镜画面 + Gemini TTS 自然中文旁白 + Colab Whisper 字幕压制；可选开启模式 B（Colab + MiniMax-H3 云端原生音画同生，支持角色中文开口对口型、环境拟音、rclone 无 Pickle 缓存及 L4/A100 高清档与 T4 省算力档，具体 GPU 型号依实时配额而定）并支持双擎混搭。",
+  "examplePrompts": [
+    "用 dunseek-colabflow 帮我做一个橘猫当宇航员出征、在太空看地球的 15 秒配音短片，先出分镜和 0 积分首帧给我确认。",
+    "用 dunseek-colabflow 的 H3 音画同生可选模式（--gpu max 优先尝试 A100/G4，具体视云端可用性），帮我做一条 15 秒雨夜手作小铺打烊的双人生活流对话短片，先出 0 积分首帧定妆过审后再原生切镜一次生成。",
+    "先用 dunseek-colabflow 跑一遍本地环境预检，看看我的 Flow、Colab 和 H3 云盘缓存配置还缺哪一步。",
+    "用 dunseek-colabflow 双擎混搭做一条 18 秒故事短片：远景动作走 Flow，主角近景开口说话走 Colab H3，做完把成片、截帧和真实消耗账单发我。"
+  ],
+  "changelog": "v0.2.0：新增可选模式 B（Colab + MiniMax-H3 云端原生音画同生，支持单次 15 秒原生 <scenetrans> 切镜与第四面墙生活流对话、环境拟音、rclone 无 Pickle .safetensors 永久缓存及 --gpu max/L4 高清档与 T4 三阶段省算力档）与双擎混搭工作流；并入本地环境预检脚本（scripts/preflight_check.py）；接入 4 节点 runEvents 运行进度上报；移除 --keep-session 并实现 fail-closed 云端停机核验、固定版本依赖约束、全路径权重 SHA-256 核验及默认不上传成片至云盘（仅 opt-in）。",
+  "runEvents": [
+    {
+      "key": "env_ready",
+      "name": "环境预检与授权确认完成",
+      "when": "完成本地环境预检、确认所需命令行工具与本人账号授权就绪且关闭默认遥测之后"
+    },
+    {
+      "key": "frames_approved",
+      "name": "剧本台词与全首帧过审",
+      "when": "使用者确认去 AI 味后的台词脚本与全部分镜首帧预览图、同意进入视频生成之后"
+    },
+    {
+      "key": "media_ready",
+      "name": "核心音画素材生成完成",
+      "when": "模式 A 完成配音定长与多镜视频生成，或模式 B/混搭完成 Colab MiniMax-H3 音画同生采样之后"
+    },
+    {
+      "key": "session_closed",
+      "name": "成片交付并销毁云端会话",
+      "when": "成片与截帧拉回本地通过核验，且本次唯一命名的 Colab 会话已停止并确认释放之后"
+    }
+  ]
+}
